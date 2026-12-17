@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 5 – Punto de entrada + Gatito funcional
+**Fase actual:** 6 – Configuración + Icono de bandeja
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -62,6 +62,7 @@ desktop-cat/
 - [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
 - [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima
 - [x] **main.py** → Punto de entrada (soporta varios gatos según config)
+- [x] **ui/config_window.py** → Ventana de configuración + icono de cama de gato en la bandeja
 
 ### Próximos pasos (orden sugerido)
 1. ~~core/window.py~~ ✅
@@ -69,12 +70,13 @@ desktop-cat/
 3. ~~core/state_machine.py~~ ✅
 4. ~~core/pet.py~~ ✅
 5. ~~main.py~~ ✅
-6. ui/config_window.py → configuración básica + icono de bandeja (cama de gato)
-7. behaviors/mouse.py → perseguir el cursor
-8. Integrar clima más visible + más comportamientos
-9. Mejorar soporte multi-gato + estilos
-10. Más assets / sprites reales
-11. Empaquetado con PyInstaller
+6. ~~ui/config_window.py~~ ✅
+7. Integrar el TrayIcon dentro de main.py
+8. behaviors/mouse.py → perseguir el cursor
+9. Integrar clima más visible + más comportamientos
+10. Mejorar soporte multi-gato + estilos
+11. Más assets / sprites reales
+12. Empaquetado con PyInstaller
 
 ## Configuración por defecto (resumen)
 
@@ -159,7 +161,17 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Loop a ~45 FPS
 - Cierre limpio con Ctrl+C
 
+### 2026-12-17 – ui/config_window.py
+- Icono de **cama de gato** generado con Pillow en la bandeja del sistema (pystray)
+- Ventana de configuración con:
+  - Máximo de gatos (1-3)
+  - Toggles de todas las funciones principales
+  - Selección de ciudad de Chile (Santiago, Valparaíso, Concepción, etc.)
+  - Intervalo de actualización del clima
+  - Guardar / Cancelar / Restablecer defaults
+- Añadido `pystray` a requirements.txt
+
 ---
 
 **Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** `ui/config_window.py` (configuración + icono de cama de gato en la bandeja)
+**Próximo archivo recomendado:** Integrar TrayIcon + ConfigWindow dentro de `main.py`

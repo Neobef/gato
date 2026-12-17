@@ -4,8 +4,11 @@
 # Interfaz y sprites
 Pillow>=10.0.0
 
-# Windows API (transparencia, always-on-top, tray icon, etc.)
+# Windows API (transparencia, always-on-top, etc.)
 pywin32>=306
+
+# Icono de bandeja del sistema (system tray)
+pystray>=0.19.0
 
 # HTTP para el clima (Open-Meteo no requiere API key)
 requests>=2.31.0
