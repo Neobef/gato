@@ -2,7 +2,8 @@
 main.py
 
 Punto de entrada del Desktop Cat.
-Lanza uno o más gatitos según la configuración.
+Lanza uno o más gatitos según la configuración e integra
+el icono de cama de gato en la bandeja del sistema.
 """
 
 from __future__ import annotations
@@ -10,89 +11,165 @@ from __future__ import annotations
 import sys
 import time
 import signal
-from typing import List
+import threading
+from typing import List, Optional
+
+import tkinter as tk
 
 from core.pet import Pet
 from config.settings import get_settings
+from ui.config_window import ConfigWindow, TrayIcon
+
+
+class DesktopCatApp:
+    """Aplicación principal que gestiona gatitos + bandeja + configuración."""
+
+    def __init__(self) -> None:
+        self.settings = get_settings()
+        self.pets: List[Pet] = []
+        self._running = True
+
+        # Root oculto de tkinter (necesario para PhotoImage y ventanas)
+        self.root = tk.Tk()
+        self.root.withdraw()
+
+        # Configuración y bandeja
+        self.config_window = ConfigWindow(
+            on_save=self._on_config_saved,
+            on_close_app=self.quit,
+        )
+        self.tray = TrayIcon(
+            on_open_config=self._open_config,
+            on_quit=self.quit,
+        )
+
+    def start(self) -> None:
+        print("=" * 50)
+        print("  Desktop Cat – Gatito de Escritorio")
+        print("=" * 50)
+
+        self._spawn_pets()
+
+        print("\nControles:")
+        print("  - Click en el gatito  → acariciar / despertar")
+        print("  - Arrastrar           → moverlo")
+        print("  - Icono cama (bandeja)→ configuración / salir")
+        print("  - Ctrl+C              → salir")
+        print("-" * 50)
+
+        # Iniciar icono de bandeja
+        self.tray.start()
+
+        # Manejo de Ctrl+C
+        signal.signal(signal.SIGINT, lambda s, f: self.quit())
+
+        # Loop principal
+        self._main_loop()
+
+    def _spawn_pets(self) -> None:
+        """Crea los gatitos según la configuración actual."""
+        # Limpiar gatos anteriores si existen
+        for p in self.pets:
+            p.destroy()
+        self.pets.clear()
+
+        max_cats = self.settings.get("max_cats", 3)
+        cats_config = self.settings.get("cats", [])
+
+        enabled_cats = [c for c in cats_config if c.get("enabled", True)]
+        enabled_cats = enabled_cats[:max_cats]
+
+        if not enabled_cats:
+            enabled_cats = [{"id": 1, "enabled": True, "style": "orange_tabby", "scale": 1.0}]
+
+        print(f"Iniciando {len(enabled_cats)} gatito(s)...")
+
+        for i, cat_cfg in enumerate(enabled_cats):
+            style = cat_cfg.get("style", "orange_tabby")
+            scale = float(cat_cfg.get("scale", 1.0))
+            size = (int(96 * scale), int(96 * scale))
+
+            start_x = 150 + i * 130
+            start_y = 200 + i * 50
+
+            pet = Pet(
+                style=style,
+                size=size,
+                start_pos=(start_x, start_y),
+            )
+            self.pets.append(pet)
+            print(f"  → Gatito {i+1} ({style}) listo")
+
+    def _main_loop(self) -> None:
+        fps = 45
+        frame_time = 1.0 / fps
+
+        try:
+            while self._running:
+                start = time.time()
+
+                for pet in self.pets:
+                    pet.update()
+
+                # Procesar eventos de tkinter (necesario para ventanas de config)
+                try:
+                    self.root.update_idletasks()
+                    self.root.update()
+                except tk.TclError:
+                    break
+
+                elapsed = time.time() - start
+                sleep_time = frame_time - elapsed
+                if sleep_time > 0:
+                    time.sleep(sleep_time)
+
+        except KeyboardInterrupt:
+            pass
+        finally:
+            self.quit()
+
+    def _open_config(self) -> None:
+        """Abre la ventana de configuración (llamado desde el hilo del tray)."""
+        # Programar en el hilo de tkinter
+        self.root.after(0, lambda: self.config_window.open(parent=self.root))
+
+    def _on_config_saved(self) -> None:
+        """Se llama cuando el usuario guarda la configuración."""
+        print("[App] Configuración guardada. Reiniciando gatitos...")
+        # Recargar settings y recrear gatos
+        self.settings.load()
+        self._spawn_pets()
+
+    def quit(self) -> None:
+        if not self._running:
+            return
+        self._running = False
+        print("\nCerrando Desktop Cat...")
+
+        for p in self.pets:
+            try:
+                p.destroy()
+            except Exception:
+                pass
+        self.pets.clear()
+
+        try:
+            self.tray.stop()
+        except Exception:
+            pass
+
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+
+        # Forzar salida limpia
+        sys.exit(0)
 
 
 def main() -> None:
-    print("=" * 50)
-    print("  Desktop Cat – Gatito de Escritorio")
-    print("=" * 50)
-
-    settings = get_settings()
-
-    # Leer cuántos gatos están habilitados (máximo 3)
-    max_cats = settings.get("max_cats", 3)
-    cats_config = settings.get("cats", [])
-
-    enabled_cats = [c for c in cats_config if c.get("enabled", True)]
-    enabled_cats = enabled_cats[:max_cats]
-
-    if not enabled_cats:
-        # Si no hay ninguno configurado, crear uno por defecto
-        enabled_cats = [{"id": 1, "enabled": True, "style": "orange_tabby", "scale": 1.0}]
-
-    pets: List[Pet] = []
-
-    print(f"Iniciando {len(enabled_cats)} gatito(s)...")
-
-    for i, cat_cfg in enumerate(enabled_cats):
-        style = cat_cfg.get("style", "orange_tabby")
-        scale = cat_cfg.get("scale", 1.0)
-        size = (int(96 * scale), int(96 * scale))
-
-        # Posiciones iniciales un poco separadas
-        start_x = 150 + i * 120
-        start_y = 200 + i * 40
-
-        pet = Pet(
-            style=style,
-            size=size,
-            start_pos=(start_x, start_y),
-        )
-        pets.append(pet)
-        print(f"  → Gatito {i+1} ({style}) listo")
-
-    print("\nControles:")
-    print("  - Click en el gatito → acariciar / despertar")
-    print("  - Arrastrar → moverlo")
-    print("  - Ctrl+C → salir")
-    print("-" * 50)
-
-    # Manejo limpio de Ctrl+C
-    def signal_handler(sig, frame):
-        print("\nCerrando gatitos...")
-        for p in pets:
-            p.destroy()
-        sys.exit(0)
-
-    signal.signal(signal.SIGINT, signal_handler)
-
-    # Loop principal
-    fps = 45
-    frame_time = 1.0 / fps
-
-    try:
-        while True:
-            start = time.time()
-
-            for pet in pets:
-                pet.update()
-
-            elapsed = time.time() - start
-            sleep_time = frame_time - elapsed
-            if sleep_time > 0:
-                time.sleep(sleep_time)
-
-    except KeyboardInterrupt:
-        signal_handler(None, None)
-    except Exception as e:
-        print(f"Error en el loop principal: {e}")
-        for p in pets:
-            p.destroy()
-        raise
+    app = DesktopCatApp()
+    app.start()
 
 
 if __name__ == "__main__":

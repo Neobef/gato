@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 6 – Configuración + Icono de bandeja
+**Fase actual:** 7 – Aplicación integrada (bandeja + config + gatitos)
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -61,22 +61,17 @@ desktop-cat/
 - [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
 - [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
 - [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima
-- [x] **main.py** → Punto de entrada (soporta varios gatos según config)
+- [x] **main.py** → Punto de entrada + integración completa con bandeja y config
 - [x] **ui/config_window.py** → Ventana de configuración + icono de cama de gato en la bandeja
+- [x] Integración TrayIcon + ConfigWindow dentro de main.py
 
 ### Próximos pasos (orden sugerido)
-1. ~~core/window.py~~ ✅
-2. ~~core/animation.py~~ ✅
-3. ~~core/state_machine.py~~ ✅
-4. ~~core/pet.py~~ ✅
-5. ~~main.py~~ ✅
-6. ~~ui/config_window.py~~ ✅
-7. Integrar el TrayIcon dentro de main.py
-8. behaviors/mouse.py → perseguir el cursor
-9. Integrar clima más visible + más comportamientos
-10. Mejorar soporte multi-gato + estilos
-11. Más assets / sprites reales
-12. Empaquetado con PyInstaller
+1. ~~Todo lo anterior~~ ✅
+2. behaviors/mouse.py → perseguir el cursor
+3. Mejorar reacción al clima + mostrar info del clima
+4. Mejorar soporte multi-gato + estilos de gatos
+5. Más assets / sprites reales
+6. Empaquetado con PyInstaller
 
 ## Configuración por defecto (resumen)
 
@@ -171,7 +166,14 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
   - Guardar / Cancelar / Restablecer defaults
 - Añadido `pystray` a requirements.txt
 
+### 2026-12-17 – Integración en main.py
+- Clase `DesktopCatApp` que gestiona todo el ciclo de vida
+- Icono de cama de gato aparece en la bandeja al iniciar
+- Desde el icono se puede abrir la configuración o salir
+- Al guardar configuración se reinician los gatitos con los nuevos valores
+- Cierre limpio (Ctrl+C o desde la bandeja)
+
 ---
 
 **Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** Integrar TrayIcon + ConfigWindow dentro de `main.py`
+**Próximo archivo recomendado:** `behaviors/mouse.py` (perseguir el cursor del mouse)
