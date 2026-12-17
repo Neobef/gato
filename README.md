@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 1 – Ventana base + Fundación
+**Fase actual:** 2 – Animaciones + Ventana base
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -58,10 +58,11 @@ desktop-cat/
 - [x] weather_service.py (Open-Meteo, sin API key)
 - [x] settings.py (carga/guarda config)
 - [x] **core/window.py** → Ventana transparente, frameless, always-on-top, arrastrable
+- [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
 
 ### Próximos pasos (orden sugerido)
 1. ~~core/window.py~~ ✅
-2. core/animation.py → carga de sprites y reproducción de animaciones
+2. ~~core/animation.py~~ ✅
 3. core/state_machine.py → máquina de estados básica
 4. core/pet.py → clase Pet que une todo
 5. main.py → lanzar 1 gatito
@@ -127,7 +128,14 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Método `set_image()` para mostrar sprites (PhotoImage)
 - Método de prueba al final del archivo (`python -m core.window`)
 
+### 2026-12-17 – core/animation.py
+- Clase `Animation` (frames, fps, loop, volteo horizontal)
+- `AnimationManager` con control de tiempo y frame actual
+- Placeholders generados con Pillow (idle, walk, sleep, play, sit)
+- Soporte para cargar sprites reales desde carpetas más adelante
+- Test integrado que cicla animaciones junto con PetWindow
+
 ---
 
 **Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** `core/animation.py`
+**Próximo archivo recomendado:** `core/state_machine.py`
