@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 3 – Máquina de estados + Animaciones + Ventana
+**Fase actual:** 4 – Gatito funcional básico
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -60,16 +60,17 @@ desktop-cat/
 - [x] **core/window.py** → Ventana transparente, frameless, always-on-top, arrastrable
 - [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
 - [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
+- [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima
 
 ### Próximos pasos (orden sugerido)
 1. ~~core/window.py~~ ✅
 2. ~~core/animation.py~~ ✅
 3. ~~core/state_machine.py~~ ✅
-4. core/pet.py → clase Pet que une todo
-5. main.py → lanzar 1 gatito
+4. ~~core/pet.py~~ ✅
+5. main.py → lanzar 1 gatito (punto de entrada limpio)
 6. ui/config_window.py → configuración básica + icono de bandeja
 7. behaviors/mouse.py → perseguir el cursor
-8. Integrar clima → cambiar estados según lluvia/sol/frío
+8. Integrar clima más visible + más comportamientos
 9. Soporte multi-gato (máx 3)
 10. Más estilos de gatos + assets
 11. Empaquetado con PyInstaller
@@ -143,7 +144,15 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - `force_state()` para forzar estados temporalmente (útil para chase)
 - Callback `on_state_change`
 
+### 2026-12-17 – core/pet.py
+- Clase `Pet` que integra Window + AnimationManager + StateMachine
+- Movimiento autónomo según estado (camina, se detiene, rebota en bordes)
+- Reacción al clima (actualiza mood periódicamente)
+- Click = acariciar / despertar (fuerza estado PLAY o IDLE)
+- Arrastrar con el mouse
+- Método `run_forever()` para pruebas rápidas
+
 ---
 
 **Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** `core/pet.py`
+**Próximo archivo recomendado:** `main.py`
