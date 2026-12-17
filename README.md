@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 2 – Animaciones + Ventana base
+**Fase actual:** 3 – Máquina de estados + Animaciones + Ventana
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -59,11 +59,12 @@ desktop-cat/
 - [x] settings.py (carga/guarda config)
 - [x] **core/window.py** → Ventana transparente, frameless, always-on-top, arrastrable
 - [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
+- [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
 
 ### Próximos pasos (orden sugerido)
 1. ~~core/window.py~~ ✅
 2. ~~core/animation.py~~ ✅
-3. core/state_machine.py → máquina de estados básica
+3. ~~core/state_machine.py~~ ✅
 4. core/pet.py → clase Pet que une todo
 5. main.py → lanzar 1 gatito
 6. ui/config_window.py → configuración básica + icono de bandeja
@@ -135,7 +136,14 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Soporte para cargar sprites reales desde carpetas más adelante
 - Test integrado que cicla animaciones junto con PetWindow
 
+### 2026-12-17 – core/state_machine.py
+- Enum `PetState` (IDLE, WALK, SLEEP, PLAY, CHASE, SIT)
+- Transiciones con pesos y duración mínima/máxima por estado
+- Soporte de **mood** del clima (playful, sleepy, rainy, cozy, normal)
+- `force_state()` para forzar estados temporalmente (útil para chase)
+- Callback `on_state_change`
+
 ---
 
 **Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** `core/state_machine.py`
+**Próximo archivo recomendado:** `core/pet.py`
