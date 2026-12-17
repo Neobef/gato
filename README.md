@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 4 – Gatito funcional básico
+**Fase actual:** 5 – Punto de entrada + Gatito funcional
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -61,18 +61,19 @@ desktop-cat/
 - [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
 - [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
 - [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima
+- [x] **main.py** → Punto de entrada (soporta varios gatos según config)
 
 ### Próximos pasos (orden sugerido)
 1. ~~core/window.py~~ ✅
 2. ~~core/animation.py~~ ✅
 3. ~~core/state_machine.py~~ ✅
 4. ~~core/pet.py~~ ✅
-5. main.py → lanzar 1 gatito (punto de entrada limpio)
-6. ui/config_window.py → configuración básica + icono de bandeja
+5. ~~main.py~~ ✅
+6. ui/config_window.py → configuración básica + icono de bandeja (cama de gato)
 7. behaviors/mouse.py → perseguir el cursor
 8. Integrar clima más visible + más comportamientos
-9. Soporte multi-gato (máx 3)
-10. Más estilos de gatos + assets
+9. Mejorar soporte multi-gato + estilos
+10. Más assets / sprites reales
 11. Empaquetado con PyInstaller
 
 ## Configuración por defecto (resumen)
@@ -152,7 +153,13 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Arrastrar con el mouse
 - Método `run_forever()` para pruebas rápidas
 
+### 2026-12-17 – main.py
+- Punto de entrada principal
+- Lee la configuración y lanza hasta 3 gatos
+- Loop a ~45 FPS
+- Cierre limpio con Ctrl+C
+
 ---
 
 **Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** `main.py`
+**Próximo archivo recomendado:** `ui/config_window.py` (configuración + icono de cama de gato en la bandeja)
