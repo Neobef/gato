@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "max_cats": 3,
+  "cats": [
+    {
+      "id": 1,
+      "enabled": true,
+      "style": "orange_tabby",
+      "scale": 1.0,
+      "start_x": null,
+      "start_y": null
+    }
+  ],
+  "available_styles": [
+    "orange_tabby",
+    "black",
+    "white",
+    "calico",
+    "gray_tabby"
+  ],
+  "features": {
+    "sounds_enabled": false,
+    "user_interactions_enabled": true,
+    "mouse_chase_enabled": true,
+    "window_climbing_enabled": true,
+    "icon_play_animation_enabled": true,
+    "weather_reactions_enabled": true
+  },
+  "weather": {
+    "enabled": true,
+    "location_name": "Santiago",
+    "latitude": -33.4489,
+    "longitude": -70.6693,
+    "update_interval_minutes": 30,
+    "show_weather_info": true
+  },
+  "behavior": {
+    "base_activity": "normal",
+    "sleep_chance": 0.15,
+    "play_chance": 0.25,
+    "chase_sensitivity": 0.7
+  },
+  "ui": {
+    "tray_icon": "cat_bed",
+    "language": "es"
+  }
+}

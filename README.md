@@ -1,0 +1,133 @@
+# Desktop Cat – Gatito de Escritorio para Windows
+
+Proyecto de un gatito (o hasta 3) que vive en el escritorio de Windows 10/11.  
+Interactúa con el mouse, ventanas, tiene animaciones, configuración completa y reacciona al clima de Chile.
+
+## Objetivos del proyecto
+
+- Hasta **3 gatos** simultáneos (configurable)
+- Varios estilos de gatos (naranja, negro, blanco, atigrado, etc.)
+- Configuración accesible desde un **icono de cama de gato** en la bandeja del sistema
+- Todas las funciones principales **opcionales** desde la configuración
+- Solo animaciones visuales con iconos (no mueve iconos reales)
+- Interacciones controlables por el usuario (acariciar, dar de comer, etc.) opcionales
+- **Clima de Chile**: muestra el clima de una ubicación configurable y modifica el comportamiento del gatito según el tiempo
+- Portable / empaquetable en .exe (futuro con PyInstaller)
+
+## Estructura del proyecto
+
+```
+desktop-cat/
+├── README.md                 ← Este archivo (mantener actualizado)
+├── requirements.txt
+├── main.py                   ← Punto de entrada
+├── config/
+│   ├── settings.py           ← Carga/guarda configuración
+│   └── default_config.json
+├── core/
+│   ├── pet.py                ← Clase principal del gatito
+│   ├── window.py             ← Ventana transparente always-on-top
+│   ├── animation.py          ← Sistema de sprites y animaciones
+│   └── state_machine.py      ← Estados (idle, walk, sleep, chase...)
+├── behaviors/
+│   ├── mouse.py              ← Perseguir / jugar con el mouse
+│   ├── idle.py
+│   ├── window_interact.py    ← Subirse a barras de título (futuro)
+│   └── weather_behaviors.py  ← Comportamientos según clima
+├── ui/
+│   └── config_window.py      ← Ventana de configuración (cama de gato)
+├── weather/
+│   └── weather_service.py    ← API de clima (Open-Meteo, gratis)
+├── utils/
+│   └── win32_helpers.py      ← Helpers de Windows API
+├── assets/
+│   └── cats/                 ← Sprites por tipo de gato
+└── data/
+    └── user_config.json      ← Configuración guardada del usuario
+```
+
+## Estado actual del proyecto
+
+**Fase actual:** 1 – Ventana base + Fundación
+
+### Completado
+- [x] Estructura de carpetas modular
+- [x] README.md con arquitectura y plan
+- [x] requirements.txt inicial
+- [x] default_config.json
+- [x] weather_service.py (Open-Meteo, sin API key)
+- [x] settings.py (carga/guarda config)
+- [x] **core/window.py** → Ventana transparente, frameless, always-on-top, arrastrable
+
+### Próximos pasos (orden sugerido)
+1. ~~core/window.py~~ ✅
+2. core/animation.py → carga de sprites y reproducción de animaciones
+3. core/state_machine.py → máquina de estados básica
+4. core/pet.py → clase Pet que une todo
+5. main.py → lanzar 1 gatito
+6. ui/config_window.py → configuración básica + icono de bandeja
+7. behaviors/mouse.py → perseguir el cursor
+8. Integrar clima → cambiar estados según lluvia/sol/frío
+9. Soporte multi-gato (máx 3)
+10. Más estilos de gatos + assets
+11. Empaquetado con PyInstaller
+
+## Configuración por defecto (resumen)
+
+- Máximo 3 gatos
+- Sonidos: desactivados por defecto
+- Interacciones de usuario: activadas
+- Ubicación clima por defecto: Santiago, Chile
+- Intervalo de actualización de clima: 30 minutos
+
+## Cómo continuar el desarrollo
+
+Cuando quieras que continúe, usa un prompt similar a este:
+
+```
+Continúa el proyecto Desktop Cat.
+Lee el README.md actualizado y el último estado.
+Siguiente funcionalidad a implementar: [indica la que sigue o la que quieras]
+Mantén el código modular y actualiza el README.md al terminar.
+```
+
+O más específico:
+```
+Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on-top para Windows) y actualiza el README.
+```
+
+## Notas importantes para no olvidar
+
+- Todo debe ser opcional desde la configuración.
+- El icono de la bandeja del sistema debe ser una **cama de gato**.
+- Solo animaciones con iconos del escritorio (no modificar posiciones reales).
+- Máximo 3 gatos.
+- Clima de Chile configurable (ciudad o lat/lon).
+- Comportamiento del gato cambia según el clima (lluvia → más dormilón, sol → más juguetón, frío → busca “calor”, etc.).
+- Priorizar compatibilidad Windows 10/11.
+- Mantener archivos separados y pequeños para poder ir pasándolos de a uno.
+- Usar type hints y docstrings claros.
+- Guardar configuración del usuario en `data/user_config.json`.
+
+## Historial de cambios
+
+### 2026-12-17 – Inicio del proyecto
+- Creada estructura modular completa
+- README.md inicial con arquitectura y plan
+- requirements.txt
+- config/default_config.json
+- config/settings.py
+- weather/weather_service.py (Open-Meteo)
+
+### 2026-12-17 – core/window.py
+- Ventana transparente (color clave #FF00FF)
+- Frameless + always-on-top + toolwindow (no aparece en barra de tareas)
+- Soporte de arrastre con el mouse
+- Callbacks para click y drag
+- Método `set_image()` para mostrar sprites (PhotoImage)
+- Método de prueba al final del archivo (`python -m core.window`)
+
+---
+
+**Última actualización:** 2026-12-17  
+**Próximo archivo recomendado:** `core/animation.py`
