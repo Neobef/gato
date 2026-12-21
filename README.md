@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 7 – Aplicación integrada (bandeja + config + gatitos)
+**Fase actual:** 8 – Persecución del mouse
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -60,18 +60,18 @@ desktop-cat/
 - [x] **core/window.py** → Ventana transparente, frameless, always-on-top, arrastrable
 - [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
 - [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
-- [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima
+- [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima + mouse
 - [x] **main.py** → Punto de entrada + integración completa con bandeja y config
 - [x] **ui/config_window.py** → Ventana de configuración + icono de cama de gato en la bandeja
 - [x] Integración TrayIcon + ConfigWindow dentro de main.py
+- [x] **behaviors/mouse.py** → Perseguir el cursor del mouse
 
 ### Próximos pasos (orden sugerido)
 1. ~~Todo lo anterior~~ ✅
-2. behaviors/mouse.py → perseguir el cursor
-3. Mejorar reacción al clima + mostrar info del clima
-4. Mejorar soporte multi-gato + estilos de gatos
-5. Más assets / sprites reales
-6. Empaquetado con PyInstaller
+2. Mejorar reacción al clima + mostrar info del clima (opcional en UI)
+3. Mejorar soporte multi-gato + estilos de gatos
+4. Más assets / sprites reales
+5. Empaquetado con PyInstaller (portable .exe)
 
 ## Configuración por defecto (resumen)
 
@@ -173,7 +173,15 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Al guardar configuración se reinician los gatitos con los nuevos valores
 - Cierre limpio (Ctrl+C o desde la bandeja)
 
+### 2026-12-21 – behaviors/mouse.py + integración en Pet
+- `MouseChaseBehavior`: detecta cursor, decide cuándo perseguir
+- Distancia de interés, distancia de "atrape", sensibilidad y cooldown
+- El gatito corre hacia el cursor cuando se mueve cerca
+- Al "atraparlo" hace una animación de play breve
+- Se puede desactivar desde la configuración (`mouse_chase_enabled`)
+- Pet ahora usa `_move_towards()` para persecución más natural
+
 ---
 
-**Última actualización:** 2026-12-17  
-**Próximo archivo recomendado:** `behaviors/mouse.py` (perseguir el cursor del mouse)
+**Última actualización:** 2026-12-21  
+**Próximo archivo recomendado:** Mejorar clima visible / estilos de gatos / o empaquetado PyInstaller
