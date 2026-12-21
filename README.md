@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 8 – Persecución del mouse
+**Fase actual:** 9 – Clima visible + persecución del mouse
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -62,16 +62,16 @@ desktop-cat/
 - [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
 - [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima + mouse
 - [x] **main.py** → Punto de entrada + integración completa con bandeja y config
-- [x] **ui/config_window.py** → Ventana de configuración + icono de cama de gato en la bandeja
+- [x] **ui/config_window.py** → Ventana de configuración + icono de cama de gato + clima actual
 - [x] Integración TrayIcon + ConfigWindow dentro de main.py
 - [x] **behaviors/mouse.py** → Perseguir el cursor del mouse
+- [x] Clima visible (panel en config + tooltip del icono de bandeja)
 
 ### Próximos pasos (orden sugerido)
 1. ~~Todo lo anterior~~ ✅
-2. Mejorar reacción al clima + mostrar info del clima (opcional en UI)
-3. Mejorar soporte multi-gato + estilos de gatos
-4. Más assets / sprites reales
-5. Empaquetado con PyInstaller (portable .exe)
+2. Mejorar soporte multi-gato + estilos de gatos (colores distintos)
+3. Más assets / sprites reales
+4. Empaquetado con PyInstaller (portable .exe)
 
 ## Configuración por defecto (resumen)
 
@@ -181,7 +181,13 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Se puede desactivar desde la configuración (`mouse_chase_enabled`)
 - Pet ahora usa `_move_towards()` para persecución más natural
 
+### 2026-12-21 – Clima visible en UI
+- Panel "Clima actual" en la ventana de configuración (temp, descripción, humedad, viento, humor del gatito)
+- Botón "Actualizar ahora"
+- Tooltip del icono de bandeja muestra ciudad, temperatura y humor
+- Opción de menú "Actualizar clima" en el icono de la cama
+
 ---
 
 **Última actualización:** 2026-12-21  
-**Próximo archivo recomendado:** Mejorar clima visible / estilos de gatos / o empaquetado PyInstaller
+**Próximo archivo recomendado:** Estilos de gatos (colores) o empaquetado PyInstaller

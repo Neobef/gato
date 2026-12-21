@@ -19,6 +19,16 @@ import pystray
 from pystray import MenuItem as item
 
 from config.settings import get_settings
+from weather.weather_service import get_weather_service
+
+
+MOOD_LABELS = {
+    "normal": "Normal",
+    "playful": "Juguetón ☀️",
+    "sleepy": "Dormilón 🌙",
+    "rainy": "Busca refugio 🌧️",
+    "cozy": "Acurrucado ❄️",
+}
 
 
 # ------------------------------------------------------------------
@@ -97,7 +107,7 @@ class ConfigWindow:
 
         self.window = tk.Toplevel(parent) if parent else tk.Tk()
         self.window.title("Configuración – Desktop Cat")
-        self.window.geometry("420x520")
+        self.window.geometry("420x620")
         self.window.resizable(False, False)
 
         # Estilo
@@ -171,6 +181,23 @@ class ConfigWindow:
         ttk.Label(row, text="Actualizar cada (minutos):").pack(side=tk.LEFT)
         ttk.Spinbox(row, from_=5, to=120, width=5, textvariable=self._vars["weather.update_interval_minutes"]).pack(side=tk.RIGHT)
 
+        # Info del clima actual
+        weather_frame = ttk.LabelFrame(main_frame, text="Clima actual", padding=8)
+        weather_frame.pack(fill=tk.X, pady=(10, 0))
+
+        self._weather_label = ttk.Label(
+            weather_frame,
+            text="Cargando clima...",
+            wraplength=360,
+            justify=tk.LEFT,
+        )
+        self._weather_label.pack(anchor="w")
+
+        ttk.Button(weather_frame, text="Actualizar ahora", command=self._refresh_weather).pack(anchor="e", pady=(6, 0))
+
+        # Cargar clima al abrir
+        self.window.after(200, self._refresh_weather)
+
         # --- Botones ---
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill=tk.X, pady=(20, 0))
@@ -180,6 +207,27 @@ class ConfigWindow:
         ttk.Button(btn_frame, text="Restablecer defaults", command=self._reset).pack(side=tk.LEFT)
 
         self.window.protocol("WM_DELETE_WINDOW", self._close)
+
+    def _refresh_weather(self) -> None:
+        """Consulta el clima y actualiza el texto en la ventana."""
+        try:
+            service = get_weather_service()
+            info = service.get_current(force=True)
+            if info is None:
+                self._weather_label.config(text="No se pudo obtener el clima.\nRevisa tu conexión o desactiva la función.")
+                return
+
+            mood_text = MOOD_LABELS.get(info.cat_mood, info.cat_mood)
+            day_night = "Día" if info.is_day else "Noche"
+            text = (
+                f"📍 {info.location_name}\n"
+                f"🌡️ {info.temperature_c:.1f} °C  ·  {info.description} ({day_night})\n"
+                f"💧 Humedad: {info.humidity}%  ·  💨 Viento: {info.wind_speed_kmh:.0f} km/h\n"
+                f"😺 Humor del gatito: {mood_text}"
+            )
+            self._weather_label.config(text=text)
+        except Exception as e:
+            self._weather_label.config(text=f"Error al obtener clima: {e}")
 
     def _save(self) -> None:
         # Guardar features
@@ -236,12 +284,14 @@ class TrayIcon:
         self.on_quit = on_quit
         self.icon: Optional[pystray.Icon] = None
         self._thread: Optional[threading.Thread] = None
+        self._tooltip_updater_running = False
 
     def start(self) -> None:
         image = create_cat_bed_icon(64)
 
         menu = (
             item("Abrir configuración", self._open_config, default=True),
+            item("Actualizar clima", self._update_tooltip),
             item("Salir", self._quit),
         )
 
@@ -256,9 +306,44 @@ class TrayIcon:
         self._thread = threading.Thread(target=self.icon.run, daemon=True)
         self._thread.start()
 
+        # Actualizar tooltip con clima al poco de iniciar
+        self._tooltip_updater_running = True
+        threading.Thread(target=self._tooltip_loop, daemon=True).start()
+
     def stop(self) -> None:
+        self._tooltip_updater_running = False
         if self.icon:
             self.icon.stop()
+
+    def _update_tooltip(self, icon=None, item=None) -> None:
+        """Actualiza el texto del icono con el clima actual."""
+        if not self.icon:
+            return
+        try:
+            service = get_weather_service()
+            info = service.get_current()
+            if info:
+                mood = MOOD_LABELS.get(info.cat_mood, info.cat_mood)
+                title = (
+                    f"Desktop Cat\n"
+                    f"{info.location_name}: {info.temperature_c:.0f}°C, {info.description}\n"
+                    f"Humor: {mood}"
+                )
+            else:
+                title = "Desktop Cat – Cama de gato"
+            self.icon.title = title
+        except Exception:
+            if self.icon:
+                self.icon.title = "Desktop Cat – Cama de gato"
+
+    def _tooltip_loop(self) -> None:
+        """Actualiza el tooltip cada cierto tiempo."""
+        import time as _time
+        # Primera actualización rápida
+        _time.sleep(3)
+        while self._tooltip_updater_running:
+            self._update_tooltip()
+            _time.sleep(15 * 60)  # cada 15 minutos
 
     def _open_config(self, icon=None, item=None) -> None:
         if self.on_open_config:
