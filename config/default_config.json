@@ -9,6 +9,22 @@
       "scale": 1.0,
       "start_x": null,
       "start_y": null
+    },
+    {
+      "id": 2,
+      "enabled": false,
+      "style": "black",
+      "scale": 1.0,
+      "start_x": null,
+      "start_y": null
+    },
+    {
+      "id": 3,
+      "enabled": false,
+      "style": "calico",
+      "scale": 1.0,
+      "start_x": null,
+      "start_y": null
     }
   ],
   "available_styles": [
@@ -16,7 +32,8 @@
     "black",
     "white",
     "calico",
-    "gray_tabby"
+    "gray_tabby",
+    "siamese"
   ],
   "features": {
     "sounds_enabled": false,

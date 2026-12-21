@@ -107,7 +107,7 @@ class ConfigWindow:
 
         self.window = tk.Toplevel(parent) if parent else tk.Tk()
         self.window.title("Configuración – Desktop Cat")
-        self.window.geometry("420x620")
+        self.window.geometry("420x700")
         self.window.resizable(False, False)
 
         # Estilo
@@ -125,8 +125,32 @@ class ConfigWindow:
         self._vars["max_cats"] = tk.IntVar(value=self.settings.get("max_cats", 3))
         row = ttk.Frame(main_frame)
         row.pack(fill=tk.X, pady=2)
-        ttk.Label(row, text="Máximo de gatos:").pack(side=tk.LEFT)
+        ttk.Label(row, text="Cantidad de gatos:").pack(side=tk.LEFT)
         ttk.Spinbox(row, from_=1, to=3, width=5, textvariable=self._vars["max_cats"]).pack(side=tk.RIGHT)
+
+        style_labels = {
+            "orange_tabby": "Naranja atigrado",
+            "black": "Negro",
+            "white": "Blanco",
+            "calico": "Calico",
+            "gray_tabby": "Gris atigrado",
+            "siamese": "Siamés",
+        }
+        available = self.settings.get("available_styles", list(style_labels.keys()))
+        style_values = [style_labels.get(s, s) for s in available]
+        self._style_key_by_label = {v: k for k, v in style_labels.items()}
+
+        cats_cfg = self.settings.get("cats", [])
+        self._cat_style_vars = []
+        for i in range(3):
+            row = ttk.Frame(main_frame)
+            row.pack(fill=tk.X, pady=2)
+            ttk.Label(row, text=f"Estilo gato {i+1}:").pack(side=tk.LEFT)
+            current_style = cats_cfg[i].get("style", "orange_tabby") if i < len(cats_cfg) else "orange_tabby"
+            label = style_labels.get(current_style, current_style)
+            var = tk.StringVar(value=label)
+            self._cat_style_vars.append(var)
+            ttk.Combobox(row, textvariable=var, values=style_values, state="readonly", width=16).pack(side=tk.RIGHT)
 
         # --- Sección: Funciones ---
         ttk.Label(main_frame, text="Funciones", style="Header.TLabel").pack(anchor="w", pady=(15, 5))
@@ -235,8 +259,23 @@ class ConfigWindow:
             if key.startswith("features."):
                 self.settings.set(key, var.get())
 
-        # Máximo de gatos
-        self.settings.set("max_cats", self._vars["max_cats"].get())
+        # Máximo de gatos y estilos
+        max_cats = self._vars["max_cats"].get()
+        self.settings.set("max_cats", max_cats)
+
+        cats = []
+        for i in range(3):
+            label = self._cat_style_vars[i].get()
+            style_key = self._style_key_by_label.get(label, "orange_tabby")
+            cats.append({
+                "id": i + 1,
+                "enabled": i < max_cats,
+                "style": style_key,
+                "scale": 1.0,
+                "start_x": None,
+                "start_y": None,
+            })
+        self.settings.set("cats", cats)
 
         # Clima
         self.settings.set("weather.enabled", self._vars["weather.enabled"].get())

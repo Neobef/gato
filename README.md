@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 9 – Clima visible + persecución del mouse
+**Fase actual:** 10 – Estilos de gatos + multi-gato
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -58,20 +58,19 @@ desktop-cat/
 - [x] weather_service.py (Open-Meteo, sin API key)
 - [x] settings.py (carga/guarda config)
 - [x] **core/window.py** → Ventana transparente, frameless, always-on-top, arrastrable
-- [x] **core/animation.py** → Sistema de animaciones + placeholders generados con Pillow
-- [x] **core/state_machine.py** → Estados (idle, walk, sleep, play, chase, sit) + mood del clima
-- [x] **core/pet.py** → Clase Pet que une ventana + animación + estados + movimiento + clima + mouse
-- [x] **main.py** → Punto de entrada + integración completa con bandeja y config
-- [x] **ui/config_window.py** → Ventana de configuración + icono de cama de gato + clima actual
-- [x] Integración TrayIcon + ConfigWindow dentro de main.py
-- [x] **behaviors/mouse.py** → Perseguir el cursor del mouse
-- [x] Clima visible (panel en config + tooltip del icono de bandeja)
+- [x] **core/animation.py** → Animaciones + placeholders por estilo
+- [x] **core/state_machine.py** → Estados + mood del clima
+- [x] **core/pet.py** → Clase Pet completa
+- [x] **main.py** → Punto de entrada integrado
+- [x] **ui/config_window.py** → Config + cama + clima + estilos por gato
+- [x] **behaviors/mouse.py** → Perseguir el cursor
+- [x] Clima visible
+- [x] **Estilos**: naranja, negro, blanco, calico, gris atigrado, siamés (hasta 3 gatos)
 
 ### Próximos pasos (orden sugerido)
 1. ~~Todo lo anterior~~ ✅
-2. Mejorar soporte multi-gato + estilos de gatos (colores distintos)
-3. Más assets / sprites reales
-4. Empaquetado con PyInstaller (portable .exe)
+2. Empaquetado con PyInstaller (portable .exe)
+3. Sprites reales (opcional)
 
 ## Configuración por defecto (resumen)
 
@@ -187,7 +186,14 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Tooltip del icono de bandeja muestra ciudad, temperatura y humor
 - Opción de menú "Actualizar clima" en el icono de la cama
 
+### 2026-12-21 – Estilos de gatos
+- 6 estilos: orange_tabby, black, white, calico, gray_tabby, siamese
+- Placeholders de colores distintos (siamés con ojos azules y puntos)
+- Selector de estilo por gato (1, 2 y 3) en la configuración
+- Cantidad de gatos 1–3; al guardar se habilitan los primeros N
+- default_config actualizado con 3 gatos (solo el primero activo por defecto)
+
 ---
 
 **Última actualización:** 2026-12-21  
-**Próximo archivo recomendado:** Estilos de gatos (colores) o empaquetado PyInstaller
+**Próximo archivo recomendado:** Empaquetado PyInstaller (portable .exe)

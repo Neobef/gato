@@ -51,13 +51,25 @@ class Animation:
         return self.frames_flipped[idx] if flipped else self.frames[idx]
 
 
+# Paletas de color por estilo de gato (principal, secundario/sombra)
+CAT_STYLES: Dict[str, Tuple[Tuple[int, int, int, int], Tuple[int, int, int, int]]] = {
+    "orange_tabby": ((255, 140, 40, 255), (220, 100, 20, 255)),
+    "black":        ((40, 40, 45, 255), (20, 20, 25, 255)),
+    "white":        ((245, 245, 250, 255), (210, 210, 220, 255)),
+    "calico":       ((240, 160, 90, 255), (180, 70, 50, 255)),   # naranja + toques
+    "gray_tabby":   ((140, 140, 150, 255), (100, 100, 110, 255)),
+    "siamese":      ((210, 190, 160, 255), (90, 70, 50, 255)),    # crema + puntos oscuros
+}
+
+
 class AnimationManager:
     """
     Gestiona todas las animaciones de un gatito y el frame actual.
     """
 
-    def __init__(self, size: Tuple[int, int] = (64, 64)) -> None:
+    def __init__(self, size: Tuple[int, int] = (64, 64), style: str = "orange_tabby") -> None:
         self.size = size
+        self.style = style if style in CAT_STYLES else "orange_tabby"
         self.animations: Dict[str, Animation] = {}
         self.current_name: str = "idle"
         self.current_frame_index: int = 0
@@ -68,7 +80,7 @@ class AnimationManager:
         # PhotoImage actual (para tkinter)
         self._current_photo: Optional[tk.PhotoImage] = None
 
-        # Crear animaciones placeholder por defecto
+        # Crear animaciones placeholder según el estilo
         self._create_placeholder_animations()
 
     # ------------------------------------------------------------------
@@ -149,85 +161,92 @@ class AnimationManager:
     # ------------------------------------------------------------------
 
     def _create_placeholder_animations(self) -> None:
-        """Genera animaciones simples con formas para poder probar sin assets."""
+        """Genera animaciones simples con formas según el estilo de gato."""
         w, h = self.size
+        primary, secondary = CAT_STYLES.get(self.style, CAT_STYLES["orange_tabby"])
 
-        def make_cat_frame(body_color, ear_offset=0, tail_angle=0, eye_open=True):
+        def make_cat_frame(body_color, ear_offset=0, tail_angle=0, eye_open=True, patches: bool = False):
             img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             draw = ImageDraw.Draw(img)
 
-            # Cuerpo (óvalo)
-            body = [w*0.2, h*0.35, w*0.8, h*0.85]
+            # Cuerpo
+            body = [w * 0.2, h * 0.35, w * 0.8, h * 0.85]
             draw.ellipse(body, fill=body_color)
 
             # Cabeza
-            head = [w*0.25, h*0.1, w*0.75, h*0.55]
+            head = [w * 0.25, h * 0.1, w * 0.75, h * 0.55]
             draw.ellipse(head, fill=body_color)
 
+            # Parches (calico / siamese)
+            if patches or self.style == "calico":
+                draw.ellipse([w * 0.3, h * 0.15, w * 0.48, h * 0.35], fill=secondary)
+            if self.style == "siamese":
+                # Puntos oscuros en orejas/cara
+                draw.ellipse([w * 0.28, h * 0.08, w * 0.42, h * 0.28], fill=secondary)
+                draw.ellipse([w * 0.58, h * 0.08, w * 0.72, h * 0.28], fill=secondary)
+                draw.ellipse([w * 0.42, h * 0.38, w * 0.58, h * 0.52], fill=secondary)
+
             # Orejas
-            ear_l = [w*0.28 + ear_offset, h*0.05, w*0.42, h*0.28]
-            ear_r = [w*0.58, h*0.05, w*0.72 - ear_offset, h*0.28]
             draw.polygon([
-                (ear_l[0], ear_l[3]),
-                (ear_l[0] + 6, ear_l[1]),
-                (ear_l[2], ear_l[3])
+                (w * 0.28 + ear_offset, h * 0.28),
+                (w * 0.28 + ear_offset + 6, h * 0.05),
+                (w * 0.42, h * 0.28),
             ], fill=body_color)
             draw.polygon([
-                (ear_r[0], ear_r[3]),
-                (ear_r[2] - 6, ear_r[1]),
-                (ear_r[2], ear_r[3])
+                (w * 0.58, h * 0.28),
+                (w * 0.72 - ear_offset - 6, h * 0.05),
+                (w * 0.72 - ear_offset, h * 0.28),
             ], fill=body_color)
 
             # Ojos
+            eye_color = (30, 30, 30, 255)
+            if self.style == "siamese":
+                eye_color = (50, 120, 200, 255)  # ojos azulados
             if eye_open:
-                draw.ellipse([w*0.35, h*0.25, w*0.45, h*0.35], fill=(30, 30, 30, 255))
-                draw.ellipse([w*0.55, h*0.25, w*0.65, h*0.35], fill=(30, 30, 30, 255))
+                draw.ellipse([w * 0.35, h * 0.25, w * 0.45, h * 0.35], fill=eye_color)
+                draw.ellipse([w * 0.55, h * 0.25, w * 0.65, h * 0.35], fill=eye_color)
             else:
-                # Ojos cerrados (línea)
-                draw.line([w*0.35, h*0.30, w*0.45, h*0.30], fill=(30, 30, 30, 255), width=2)
-                draw.line([w*0.55, h*0.30, w*0.65, h*0.30], fill=(30, 30, 30, 255), width=2)
+                draw.line([w * 0.35, h * 0.30, w * 0.45, h * 0.30], fill=eye_color, width=2)
+                draw.line([w * 0.55, h * 0.30, w * 0.65, h * 0.30], fill=eye_color, width=2)
 
-            # Cola simple
+            # Cola
             tail_y = h * 0.6 + tail_angle
-            draw.ellipse([w*0.75, tail_y, w*0.95, tail_y + h*0.25], fill=body_color)
+            draw.ellipse([w * 0.75, tail_y, w * 0.95, tail_y + h * 0.25], fill=body_color)
 
             return img
 
-        orange = (255, 140, 40, 255)
-        darker = (220, 100, 20, 255)
-
-        # Idle (2 frames, cola moviéndose un poco)
+        # Idle
         idle_frames = [
-            make_cat_frame(orange, ear_offset=0, tail_angle=0),
-            make_cat_frame(orange, ear_offset=0, tail_angle=3),
+            make_cat_frame(primary, ear_offset=0, tail_angle=0),
+            make_cat_frame(primary, ear_offset=0, tail_angle=3),
         ]
         self.add_animation(Animation("idle", idle_frames, fps=2.5, loop=True))
 
-        # Walk (4 frames)
+        # Walk
         walk_frames = [
-            make_cat_frame(orange, ear_offset=-1, tail_angle=-2),
-            make_cat_frame(darker, ear_offset=0, tail_angle=0),
-            make_cat_frame(orange, ear_offset=1, tail_angle=2),
-            make_cat_frame(darker, ear_offset=0, tail_angle=0),
+            make_cat_frame(primary, ear_offset=-1, tail_angle=-2),
+            make_cat_frame(secondary, ear_offset=0, tail_angle=0),
+            make_cat_frame(primary, ear_offset=1, tail_angle=2),
+            make_cat_frame(secondary, ear_offset=0, tail_angle=0),
         ]
         self.add_animation(Animation("walk", walk_frames, fps=8.0, loop=True))
 
         # Sleep
         sleep_frames = [
-            make_cat_frame(orange, ear_offset=0, tail_angle=5, eye_open=False),
-            make_cat_frame(orange, ear_offset=0, tail_angle=7, eye_open=False),
+            make_cat_frame(primary, ear_offset=0, tail_angle=5, eye_open=False),
+            make_cat_frame(primary, ear_offset=0, tail_angle=7, eye_open=False),
         ]
         self.add_animation(Animation("sleep", sleep_frames, fps=1.5, loop=True))
 
-        # Play / happy (orejas más arriba)
+        # Play
         play_frames = [
-            make_cat_frame(orange, ear_offset=-2, tail_angle=-4),
-            make_cat_frame(orange, ear_offset=2, tail_angle=4),
+            make_cat_frame(primary, ear_offset=-2, tail_angle=-4),
+            make_cat_frame(primary, ear_offset=2, tail_angle=4),
         ]
         self.add_animation(Animation("play", play_frames, fps=6.0, loop=True))
 
         # Sit
-        sit_frames = [make_cat_frame(orange, ear_offset=0, tail_angle=0)]
+        sit_frames = [make_cat_frame(primary, ear_offset=0, tail_angle=0)]
         self.add_animation(Animation("sit", sit_frames, fps=1.0, loop=True))
 
     # ------------------------------------------------------------------

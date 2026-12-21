@@ -43,7 +43,7 @@ class Pet:
             on_click=self._on_click,
             on_drag=self._on_drag,
         )
-        self.anim = AnimationManager(size=size)
+        self.anim = AnimationManager(size=size, style=style)
         self.state = StateMachine()
         self.weather_service = get_weather_service()
         self.mouse_chase = MouseChaseBehavior(
