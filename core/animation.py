@@ -161,93 +161,173 @@ class AnimationManager:
     # ------------------------------------------------------------------
 
     def _create_placeholder_animations(self) -> None:
-        """Genera animaciones simples con formas según el estilo de gato."""
+        """Genera un gatito chibi de perfil (mirando a la derecha)."""
         w, h = self.size
         primary, secondary = CAT_STYLES.get(self.style, CAT_STYLES["orange_tabby"])
 
-        def make_cat_frame(body_color, ear_offset=0, tail_angle=0, eye_open=True, patches: bool = False):
+        def make_cat_frame(
+            body_color,
+            leg_phase: float = 0.0,
+            tail_angle: float = 0.0,
+            eye_open: bool = True,
+            sit: bool = False,
+        ):
+            """
+            Dibuja un gato de lado (cabeza a la derecha).
+            leg_phase: -1..1 para animar patas al caminar
+            """
             img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             draw = ImageDraw.Draw(img)
 
-            # Cuerpo
-            body = [w * 0.2, h * 0.35, w * 0.8, h * 0.85]
-            draw.ellipse(body, fill=body_color)
+            # Colores auxiliares
+            outline = (
+                max(0, body_color[0] - 50),
+                max(0, body_color[1] - 50),
+                max(0, body_color[2] - 50),
+                255,
+            )
+            pink = (255, 170, 180, 255)
+            nose_color = (255, 120, 140, 255)
+            eye_color = (50, 130, 210, 255) if self.style == "siamese" else (40, 40, 40, 255)
+            eye_shine = (255, 255, 255, 220)
 
-            # Cabeza
-            head = [w * 0.25, h * 0.1, w * 0.75, h * 0.55]
-            draw.ellipse(head, fill=body_color)
+            # --- Cola (detrás) ---
+            tail_base_x = w * 0.22
+            tail_base_y = h * (0.55 if not sit else 0.62)
+            # Cola curva con varios óvalos
+            for i in range(5):
+                t = i / 4.0
+                tx = tail_base_x - w * 0.12 * t - w * 0.02
+                ty = tail_base_y - h * 0.18 * t + tail_angle * (1 - t) * 0.4
+                r = w * (0.07 - 0.01 * i)
+                draw.ellipse([tx - r, ty - r, tx + r, ty + r], fill=body_color, outline=outline)
 
-            # Parches (calico / siamese)
-            if patches or self.style == "calico":
-                draw.ellipse([w * 0.3, h * 0.15, w * 0.48, h * 0.35], fill=secondary)
+            # --- Cuerpo ---
+            if sit:
+                body = [w * 0.25, h * 0.45, w * 0.72, h * 0.88]
+            else:
+                body = [w * 0.22, h * 0.42, w * 0.70, h * 0.78]
+            draw.ellipse(body, fill=body_color, outline=outline)
+
+            # Manchas calico / siamese en el cuerpo
+            if self.style == "calico":
+                draw.ellipse([w * 0.35, h * 0.48, w * 0.50, h * 0.62], fill=secondary)
+                draw.ellipse([w * 0.52, h * 0.58, w * 0.65, h * 0.72], fill=(250, 250, 250, 255))
+            elif self.style == "siamese":
+                draw.ellipse([w * 0.22, h * 0.55, w * 0.38, h * 0.75], fill=secondary)
+
+            # --- Patas ---
+            if not sit:
+                # Delanteras (cerca de la cabeza)
+                fl = leg_phase * h * 0.04
+                draw.ellipse([w * 0.55, h * 0.70 + fl, w * 0.64, h * 0.92 + fl], fill=body_color, outline=outline)
+                draw.ellipse([w * 0.48, h * 0.72 - fl, w * 0.57, h * 0.93 - fl], fill=body_color, outline=outline)
+                # Traseras
+                bl = -leg_phase * h * 0.04
+                draw.ellipse([w * 0.28, h * 0.70 + bl, w * 0.38, h * 0.92 + bl], fill=body_color, outline=outline)
+                draw.ellipse([w * 0.22, h * 0.72 - bl, w * 0.32, h * 0.93 - bl], fill=body_color, outline=outline)
+            else:
+                # Patas recogidas al sentarse
+                draw.ellipse([w * 0.40, h * 0.72, w * 0.55, h * 0.90], fill=body_color, outline=outline)
+                draw.ellipse([w * 0.30, h * 0.74, w * 0.44, h * 0.91], fill=body_color, outline=outline)
+
+            # --- Cabeza (a la derecha) ---
+            hx0, hy0 = w * 0.52, h * 0.12
+            hx1, hy1 = w * 0.92, h * 0.58
+            draw.ellipse([hx0, hy0, hx1, hy1], fill=body_color, outline=outline)
+
+            if self.style == "calico":
+                draw.ellipse([w * 0.58, h * 0.18, w * 0.72, h * 0.35], fill=secondary)
             if self.style == "siamese":
-                # Puntos oscuros en orejas/cara
-                draw.ellipse([w * 0.28, h * 0.08, w * 0.42, h * 0.28], fill=secondary)
-                draw.ellipse([w * 0.58, h * 0.08, w * 0.72, h * 0.28], fill=secondary)
-                draw.ellipse([w * 0.42, h * 0.38, w * 0.58, h * 0.52], fill=secondary)
+                draw.ellipse([w * 0.70, h * 0.30, w * 0.90, h * 0.55], fill=secondary)
 
-            # Orejas
-            draw.polygon([
-                (w * 0.28 + ear_offset, h * 0.28),
-                (w * 0.28 + ear_offset + 6, h * 0.05),
-                (w * 0.42, h * 0.28),
-            ], fill=body_color)
+            # Orejas puntiagudas
+            # Oreja trasera
             draw.polygon([
                 (w * 0.58, h * 0.28),
-                (w * 0.72 - ear_offset - 6, h * 0.05),
-                (w * 0.72 - ear_offset, h * 0.28),
-            ], fill=body_color)
+                (w * 0.55, h * 0.05),
+                (w * 0.68, h * 0.22),
+            ], fill=body_color, outline=outline)
+            draw.polygon([
+                (w * 0.58, h * 0.26),
+                (w * 0.57, h * 0.10),
+                (w * 0.64, h * 0.22),
+            ], fill=pink)
+            # Oreja delantera
+            draw.polygon([
+                (w * 0.72, h * 0.22),
+                (w * 0.78, h * 0.02),
+                (w * 0.88, h * 0.26),
+            ], fill=body_color, outline=outline)
+            draw.polygon([
+                (w * 0.74, h * 0.22),
+                (w * 0.78, h * 0.08),
+                (w * 0.84, h * 0.24),
+            ], fill=pink)
 
-            # Ojos
-            eye_color = (30, 30, 30, 255)
-            if self.style == "siamese":
-                eye_color = (50, 120, 200, 255)  # ojos azulados
+            # Ojo
             if eye_open:
-                draw.ellipse([w * 0.35, h * 0.25, w * 0.45, h * 0.35], fill=eye_color)
-                draw.ellipse([w * 0.55, h * 0.25, w * 0.65, h * 0.35], fill=eye_color)
+                draw.ellipse([w * 0.72, h * 0.28, w * 0.84, h * 0.42], fill=eye_color)
+                draw.ellipse([w * 0.76, h * 0.30, w * 0.80, h * 0.35], fill=eye_shine)
             else:
-                draw.line([w * 0.35, h * 0.30, w * 0.45, h * 0.30], fill=eye_color, width=2)
-                draw.line([w * 0.55, h * 0.30, w * 0.65, h * 0.30], fill=eye_color, width=2)
+                draw.arc([w * 0.72, h * 0.30, w * 0.84, h * 0.42], 200, 340, fill=eye_color, width=2)
 
-            # Cola
-            tail_y = h * 0.6 + tail_angle
-            draw.ellipse([w * 0.75, tail_y, w * 0.95, tail_y + h * 0.25], fill=body_color)
+            # Nariz
+            draw.polygon([
+                (w * 0.88, h * 0.40),
+                (w * 0.92, h * 0.44),
+                (w * 0.88, h * 0.46),
+            ], fill=nose_color)
+
+            # Boca simple
+            draw.arc([w * 0.84, h * 0.44, w * 0.92, h * 0.52], 0, 180, fill=outline, width=1)
+
+            # Bigotes
+            wy = h * 0.44
+            for dy in (-4, 0, 4):
+                draw.line([w * 0.86, wy + dy, w * 0.98, wy + dy - 1], fill=outline, width=1)
+                draw.line([w * 0.70, wy + dy, w * 0.58, wy + dy + 1], fill=outline, width=1)
 
             return img
 
-        # Idle
+        # Idle – cola moviéndose
         idle_frames = [
-            make_cat_frame(primary, ear_offset=0, tail_angle=0),
-            make_cat_frame(primary, ear_offset=0, tail_angle=3),
+            make_cat_frame(primary, leg_phase=0, tail_angle=0),
+            make_cat_frame(primary, leg_phase=0, tail_angle=6),
+            make_cat_frame(primary, leg_phase=0, tail_angle=0),
+            make_cat_frame(primary, leg_phase=0, tail_angle=-5),
         ]
-        self.add_animation(Animation("idle", idle_frames, fps=2.5, loop=True))
+        self.add_animation(Animation("idle", idle_frames, fps=3.0, loop=True))
 
-        # Walk
+        # Walk – patas en fase
         walk_frames = [
-            make_cat_frame(primary, ear_offset=-1, tail_angle=-2),
-            make_cat_frame(secondary, ear_offset=0, tail_angle=0),
-            make_cat_frame(primary, ear_offset=1, tail_angle=2),
-            make_cat_frame(secondary, ear_offset=0, tail_angle=0),
+            make_cat_frame(primary, leg_phase=1.0, tail_angle=4),
+            make_cat_frame(secondary, leg_phase=0.3, tail_angle=0),
+            make_cat_frame(primary, leg_phase=-1.0, tail_angle=-4),
+            make_cat_frame(secondary, leg_phase=-0.3, tail_angle=0),
         ]
         self.add_animation(Animation("walk", walk_frames, fps=8.0, loop=True))
 
         # Sleep
         sleep_frames = [
-            make_cat_frame(primary, ear_offset=0, tail_angle=5, eye_open=False),
-            make_cat_frame(primary, ear_offset=0, tail_angle=7, eye_open=False),
+            make_cat_frame(primary, leg_phase=0, tail_angle=8, eye_open=False, sit=True),
+            make_cat_frame(primary, leg_phase=0, tail_angle=12, eye_open=False, sit=True),
         ]
         self.add_animation(Animation("sleep", sleep_frames, fps=1.5, loop=True))
 
-        # Play
+        # Play – más movimiento de cola y patas
         play_frames = [
-            make_cat_frame(primary, ear_offset=-2, tail_angle=-4),
-            make_cat_frame(primary, ear_offset=2, tail_angle=4),
+            make_cat_frame(primary, leg_phase=0.8, tail_angle=-10),
+            make_cat_frame(primary, leg_phase=-0.8, tail_angle=10),
         ]
         self.add_animation(Animation("play", play_frames, fps=6.0, loop=True))
 
         # Sit
-        sit_frames = [make_cat_frame(primary, ear_offset=0, tail_angle=0)]
-        self.add_animation(Animation("sit", sit_frames, fps=1.0, loop=True))
+        sit_frames = [
+            make_cat_frame(primary, leg_phase=0, tail_angle=3, sit=True),
+            make_cat_frame(primary, leg_phase=0, tail_angle=6, sit=True),
+        ]
+        self.add_animation(Animation("sit", sit_frames, fps=2.0, loop=True))
 
     # ------------------------------------------------------------------
     # Carga de sprites reales (para cuando tengamos assets)

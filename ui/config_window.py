@@ -109,6 +109,11 @@ class ConfigWindow:
         self.window.title("Configuración – Desktop Cat")
         self.window.geometry("420x700")
         self.window.resizable(False, False)
+        # Asegurar que se vea por encima de los gatitos
+        self.window.attributes("-topmost", True)
+        self.window.lift()
+        self.window.focus_force()
+        self.window.after(300, lambda: self.window.attributes("-topmost", False) if self.window else None)
 
         # Estilo
         style = ttk.Style()

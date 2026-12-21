@@ -28,18 +28,19 @@ class DesktopCatApp:
         self.settings = get_settings()
         self.pets: List[Pet] = []
         self._running = True
+        self._open_config_requested = False
 
-        # Root oculto de tkinter (necesario para PhotoImage y ventanas)
+        # Un solo root de tkinter para toda la app
         self.root = tk.Tk()
         self.root.withdraw()
+        self.root.title("DesktopCat-Root")
 
-        # Configuración y bandeja
         self.config_window = ConfigWindow(
             on_save=self._on_config_saved,
             on_close_app=self.quit,
         )
         self.tray = TrayIcon(
-            on_open_config=self._open_config,
+            on_open_config=self._request_open_config,
             on_quit=self.quit,
         )
 
@@ -96,6 +97,7 @@ class DesktopCatApp:
                 style=style,
                 size=size,
                 start_pos=(start_x, start_y),
+                master=self.root,
             )
             self.pets.append(pet)
             print(f"  → Gatito {i+1} ({style}) listo")
@@ -108,10 +110,17 @@ class DesktopCatApp:
             while self._running:
                 start = time.time()
 
+                # Abrir config si el icono de bandeja lo pidió
+                if self._open_config_requested:
+                    self._open_config_requested = False
+                    try:
+                        self.config_window.open(parent=self.root)
+                    except Exception as e:
+                        print(f"[App] Error abriendo configuración: {e}")
+
                 for pet in self.pets:
                     pet.update()
 
-                # Procesar eventos de tkinter (necesario para ventanas de config)
                 try:
                     self.root.update_idletasks()
                     self.root.update()
@@ -128,10 +137,13 @@ class DesktopCatApp:
         finally:
             self.quit()
 
+    def _request_open_config(self) -> None:
+        """Llamado desde el hilo del tray (solo marca la bandera)."""
+        self._open_config_requested = True
+
     def _open_config(self) -> None:
-        """Abre la ventana de configuración (llamado desde el hilo del tray)."""
-        # Programar en el hilo de tkinter
-        self.root.after(0, lambda: self.config_window.open(parent=self.root))
+        """Abre la ventana de configuración en el hilo de tkinter."""
+        self._open_config_requested = True
 
     def _on_config_saved(self) -> None:
         """Se llama cuando el usuario guarda la configuración."""

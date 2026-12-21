@@ -230,7 +230,13 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - `default_config.json` incluido como data del bundle
 - Instrucciones en el README
 
+### 2026-12-21 – Fixes: config + dibujo del gato
+- Config no abría: un solo Tk root; la bandeja solo marca una bandera; el loop principal abre la ventana
+- Config se fuerza al frente unos segundos
+- PetWindow usa Toplevel del root compartido (evita varios Tk)
+- Gato redibujado de perfil chibi: orejas, cola, patas, ojo, bigotes, nariz
+
 ---
 
 **Última actualización:** 2026-12-21  
-**Próximo paso:** En tu PC Windows ejecutar `build.bat` y probar `dist\DesktopCat.exe`
+**Próximo paso:** Probar `python main.py` — config y aspecto del gato

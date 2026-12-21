@@ -31,17 +31,19 @@ class Pet:
         style: str = "orange_tabby",
         size: Tuple[int, int] = (96, 96),
         start_pos: Optional[Tuple[int, int]] = None,
+        master: Optional[tk.Misc] = None,
     ) -> None:
         self.style = style
         self.size = size
         self.settings = get_settings()
 
-        # Componentes
+        # master = root único de la app (evita varios Tk y problemas de UI)
         self.window = PetWindow(
             width=size[0],
             height=size[1],
             on_click=self._on_click,
             on_drag=self._on_drag,
+            master=master,
         )
         self.anim = AnimationManager(size=size, style=style)
         self.state = StateMachine()
