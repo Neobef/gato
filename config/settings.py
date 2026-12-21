@@ -9,12 +9,26 @@ from __future__ import annotations
 
 import json
 import copy
+import sys
 from pathlib import Path
 from typing import Any
 
-# Rutas relativas al proyecto
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "default_config.json"
+
+def _project_root() -> Path:
+    """Raíz del proyecto. Compatible con PyInstaller (frozen)."""
+    if getattr(sys, "frozen", False):
+        # .exe: usar carpeta del ejecutable
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+
+PROJECT_ROOT = _project_root()
+# Defaults embebidos: en frozen pueden estar en _MEIPASS
+if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+    DEFAULT_CONFIG_PATH = Path(sys._MEIPASS) / "config" / "default_config.json"
+else:
+    DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "default_config.json"
+# La config del usuario siempre junto al .exe / carpeta del proyecto
 USER_CONFIG_PATH = PROJECT_ROOT / "data" / "user_config.json"
 
 

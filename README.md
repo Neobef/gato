@@ -48,7 +48,7 @@ desktop-cat/
 
 ## Estado actual del proyecto
 
-**Fase actual:** 10 – Estilos de gatos + multi-gato
+**Fase actual:** 11 – Listo para empaquetar (.exe)
 
 ### Completado
 - [x] Estructura de carpetas modular
@@ -69,8 +69,38 @@ desktop-cat/
 
 ### Próximos pasos (orden sugerido)
 1. ~~Todo lo anterior~~ ✅
-2. Empaquetado con PyInstaller (portable .exe)
+2. ~~Empaquetado PyInstaller~~ ✅ (scripts listos; generar el .exe en Windows)
 3. Sprites reales (opcional)
+4. Subirse a ventanas / más interacciones (futuro)
+
+## Cómo generar el .exe portable (Windows)
+
+**Requisitos:** Windows 10/11 + Python 3.10+ instalado.
+
+```bat
+cd desktop-cat
+build.bat
+```
+
+O manualmente:
+
+```bat
+pip install -r requirements.txt
+pyinstaller build.spec --noconfirm
+```
+
+El ejecutable quedará en:
+
+```
+dist\DesktopCat.exe
+```
+
+- Es **portable**: cópialo a otra PC (Windows) y ábrelo con doble clic.
+- No necesita instalar Python en el PC de destino.
+- La configuración se guarda en una carpeta `data` junto al `.exe`.
+- Puede tardar 1–3 minutos en compilar la primera vez.
+
+**Nota:** Si Windows SmartScreen avisa, es normal en .exe nuevos sin firma digital → “Más información” → “Ejecutar de todas formas”.
 
 ## Configuración por defecto (resumen)
 
@@ -193,7 +223,14 @@ Continúa Desktop Cat. Implementa core/window.py (ventana transparente always-on
 - Cantidad de gatos 1–3; al guardar se habilitan los primeros N
 - default_config actualizado con 3 gatos (solo el primero activo por defecto)
 
+### 2026-12-21 – Empaquetado PyInstaller
+- `build.spec` (un solo .exe, sin consola)
+- `build.bat` para generar en un clic en Windows
+- `settings.py` compatible con modo frozen (rutas del .exe y _MEIPASS)
+- `default_config.json` incluido como data del bundle
+- Instrucciones en el README
+
 ---
 
 **Última actualización:** 2026-12-21  
-**Próximo archivo recomendado:** Empaquetado PyInstaller (portable .exe)
+**Próximo paso:** En tu PC Windows ejecutar `build.bat` y probar `dist\DesktopCat.exe`

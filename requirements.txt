@@ -1,17 +1,17 @@
 # Desktop Cat - Dependencias
-# Python 3.10+ recomendado
+# Python 3.10+ recomendado (Windows)
 
 # Interfaz y sprites
 Pillow>=10.0.0
 
-# Windows API (transparencia, always-on-top, etc.)
+# Windows API (transparencia, cursor, etc.)
 pywin32>=306
 
-# Icono de bandeja del sistema (system tray)
+# Icono de bandeja del sistema
 pystray>=0.19.0
 
-# HTTP para el clima (Open-Meteo no requiere API key)
+# HTTP para el clima (Open-Meteo, sin API key)
 requests>=2.31.0
 
-# Opcional para empaquetado futuro
-# pyinstaller>=6.0.0
+# Empaquetado (solo para generar el .exe)
+pyinstaller>=6.0.0
